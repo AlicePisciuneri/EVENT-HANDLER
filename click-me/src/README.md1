@@ -1,0 +1,136 @@
+Con counter Sto simulando una funzionalità molto comune: incrementare un valore quando l’utente compie un’azione.
+
+Può sembrare banale, ma nella realtà questo pattern serve per mille cose:
+
+il numero degli item nel carrello di un e-commerce,
+
+il numero di like a un post,
+
+un punteggio in un gioco,
+
+il conteggio dei click su un bottone per statistiche.
+
+Il Counter è: un componente indipendente → puoi inserirlo in qualsiasi pagina (<Counter />) e farà sempre la sua logica.
+una demo perfetta di gestione dello stato → anche se nello screenshot usi let counter = 0, l’obiettivo è 
+farti capire che React ha bisogno di uno stato interno (useState) per aggiornare l’interfaccia quando i dati cambiano.
+📌 Quindi, a livello pratico, il Counter non è “un progetto vero e proprio”, 
+ma è un mattoncino base che imita ciò che poi succede in applicazioni più grandi.
+
+
+Una hook è una funzione speciale che inizia sempre con use... (tipo useState, useEffect).
+Una custom hook è una funzione che crei tu per racchiudere logica che vuoi riutilizzare in più componenti.
+invece di ripetere la stessa logica in vari componenti, la scrivi una sola volta in una custom hook e poi la importi ovunque.
+
+Scenario pratico: progetto Comics
+
+nell'app di dc-Comics ho una pagina con l’elenco dei fumetti.
+se volessi che gli utenti possano segnarsi i loro fumetti preferiti e che questi restino salvati anche se ricaricano la pagina (grazie al localStorage) userei gli hook.
+
+Senza una custom hook, dovrei riscrivere la logica di gestione dei preferiti in ogni componente.
+Con una hook custom, invece, la scrivi una sola volta.
+
+
+
+🔹 Hook di base (quelli che userai sempre)
+
+--useState
+
+Ti serve per gestire lo stato in un componente.
+
+Esempio: un counter, un form input, un toggle dark/light mode.
+
+const [count, setCount] = useState(0);
+
+
+--useEffect
+
+Gestisce effetti collaterali: codice che deve girare dopo che React ha aggiornato la UI.
+
+Esempio: fetch dati da API, aggiungere event listener, aggiornare document.title.
+
+useEffect(() => {
+  console.log("Componente montato");
+}, []);
+
+
+--useContext
+
+Permette di accedere a valori globali senza passare props a catena.
+
+Esempio: tema scuro/chiaro, utente loggato, lingua dell’app.
+
+const theme = useContext(ThemeContext);
+
+
+
+2 PARTE DELLA LEZIONE                   currentAccordion
+
+È un componente React che implementa un accordion (quei blocchi dove clicchi un titolo e ti mostra il testo sotto).
+
+🔎 Analisi del codice
+
+Array di dati (items)
+Sopra hai una lista di oggetti tipo:
+
+{
+  id: 1,
+  title: 'lorem 1',
+  text: 'Lorem ipsum...'
+}
+
+
+👉 Questo serve per generare in automatico i vari blocchi dell’accordion.
+
+Funzione handleClick(e)
+
+function handleClick(e) {
+  console.log('Clicked', e);
+  console.log(currentAccordion);
+
+  const currentlyClickedItemId = Number(e.target.getAttribute('data-id'));
+  console.log(currentlyClickedItemId);
+
+  setCurrentAccordion(currentlyClickedItemId);
+}
+
+
+e è l’evento del click.
+
+e.target.getAttribute('data-id') prende l’id dell’item su cui hai cliccato.
+
+setCurrentAccordion(...) salva quell’id nello stato → significa: “questo è l’item aperto al momento”.
+
+Render con map
+
+{items.map(item =>
+  <div className="item" key={item.id}>
+    <h2 onClick={handleClick} data-id={item.id}>
+      {item.title}
+    </h2>
+
+    {currentAccordion === item.id && (
+      <p>{item.text}</p>
+    )}
+  </div>
+)}
+
+
+items.map(...) → per ogni oggetto della lista, crea un blocco <div>.
+
+<h2> → è il titolo dell’item. Quando ci clicchi, richiama handleClick.
+
+data-id={item.id} → serve a passare al click quale item è stato cliccato.
+
+{currentAccordion === item.id && <p>{item.text}</p>} → se l’id dell’item cliccato è uguale a quello salvato nello stato (currentAccordion), allora mostra il testo.
+
+👉 In pratica: clicchi sul titolo → React capisce qual è l’id → salva nello stato → fa apparire il testo corrispondente.
+
+✨ Tradotto in parole semplici
+
+Stai costruendo un accordion dinamico:
+
+C’è una lista di sezioni (title + text).
+
+Quando clicchi un titolo (h2), lo stato currentAccordion viene aggiornato con l’id di quella sezione.
+
+React ricontrolla: se l’id corrisponde, mostra il testo sotto.
